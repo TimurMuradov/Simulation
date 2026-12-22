@@ -14,6 +14,13 @@ class Map():
         y = randrange(self.heigth)
         return (x, y)
 
+    def place_entity(self, position, entity):
+        if position not in self.mapping:
+            self.mapping[position] = entity
+        else:
+            raise ValueError('Ячейка уже занята')
+
+
 
 class Entity(ABC):  # Корневой абстрактный класс для всех существ и объектов существующих в симуляции.
 
@@ -53,8 +60,12 @@ class Creature(Entity):
 
 class Herbivore(Creature):  # Травоядное стремится найти ресурс, может потратить ход на движение к траве или поглощение травы.
 
+
     def make_move(self):
         pass
+
+            
+
 
     def __str__(self):
         return f"Травоядный"
@@ -88,6 +99,8 @@ class Simulation():
         self.turn_actions = {}
 
     def creat_map(self):
+        
+        rrow = []
 
         type_obj = [
             (Grass, 5, 8, {}),
@@ -97,7 +110,6 @@ class Simulation():
             (Predator, 1, 3, {"speed": 1, "health_point": 2, "damage": 1})
             ]
 
-        rrow = []
         for y in range(self.world_map.heigth):
             for x in range(self.world_map.width):
                 if (x, y) not in self.world_map.mapping:
@@ -105,14 +117,20 @@ class Simulation():
 
         for object_class, min_count, max_count, extra_args in type_obj:
             count = randint(min_count, max_count)
+            
 
             for _ in range(count):
-                if rrow:
-                    position = rrow.pop(randrange(len(rrow)))
-                    self.world_map.mapping[position] = object_class(position, **extra_args)
+                position = rrow.pop(randrange(len(rrow)))
+                entity = object_class(position, **extra_args)
+                self.world_map.place_entity(position, entity)
+
+                #if rrow:
+                 #   position = rrow.pop(randrange(len(rrow)))
+                  #  self.world_map.mapping[position] = object_class(position, **extra_args)
 
     def move_counter(self):
-        pass
+        self.count += 1
+        return self.count
 
     def render(self):
         for y in range(self.world_map.heigth):
@@ -123,7 +141,7 @@ class Simulation():
             print(" ".join(row))
 
     def next_turn(self):
-        self.count += 1
+        self.move_counter()
         self.render()
         return self.count
 
@@ -132,7 +150,8 @@ class Simulation():
 
     def pause_simulation(self):
         pass
-
+    
+    def bfs
 
 
 if __name__ == "__main__":
@@ -140,7 +159,17 @@ if __name__ == "__main__":
     start = Simulation()
     start.creat_map()
     start.render()
-    for _ in range(2):
-        print(start.next_turn())
-        
     
+    start.start_simulation
+    
+    """
+    Тут будет цикл работы симуляции работающий до съедения всех травоядных или принудительной остановки start.
+    """
+    #for _ in range(2):
+    #    print(start.next_turn())
+
+    #straus = Herbivore((1, 0), 1, 1)
+
+    #print(straus.place)
+    
+    #print(start.world_map.mapping)
