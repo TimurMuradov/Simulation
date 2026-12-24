@@ -151,7 +151,29 @@ class Simulation():
     def pause_simulation(self):
         pass
     
-    def bfs
+    def bfs(self, obj, world_map):
+        x, y = obj.place
+        queue = []
+        route = {}
+        status = 'search'
+
+        
+        while status != 'found':
+            if self.world_map.mapping[(x + 1, y)] is '_':
+                if self.world_map.mapping[(x + 1, y)] is Grass:
+                    status = 'found'
+                    return route
+                queue.append((x + 1, y))
+
+            if self.world_map.mapping[(x, y + 1)] is '_':
+                queue.append((x , y + 1))
+
+            if self.world_map.mapping[(x - 1, y)] is '_':
+                queue.append((x - 1, y))
+
+            if self.world_map.mapping[(x, y - 1)] is '_':
+                queue.append((x , y - 1))
+                
 
 
 if __name__ == "__main__":
