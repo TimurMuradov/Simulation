@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from random import randrange, randint
+from collections import deque
 
 
 class Map():
@@ -64,7 +65,7 @@ class Herbivore(Creature):  # Травоядное стремится найти
     def make_move(self):
         pass
 
-            
+
 
 
     def __str__(self):
@@ -85,7 +86,6 @@ class Predator(Creature):
 
 
 class Action():
-
     pass
 
 
@@ -99,7 +99,7 @@ class Simulation():
         self.turn_actions = {}
 
     def creat_map(self):
-        
+
         rrow = []
 
         type_obj = [
@@ -117,7 +117,6 @@ class Simulation():
 
         for object_class, min_count, max_count, extra_args in type_obj:
             count = randint(min_count, max_count)
-            
 
             for _ in range(count):
                 position = rrow.pop(randrange(len(rrow)))
@@ -150,30 +149,51 @@ class Simulation():
 
     def pause_simulation(self):
         pass
-    
-    def bfs(self, obj, world_map):
-        x, y = obj.place
-        queue = []
-        route = {}
-        status = 'search'
 
-        
-        while status != 'found':
-            if self.world_map.mapping[(x + 1, y)] is '_':
-                if self.world_map.mapping[(x + 1, y)] is Grass:
-                    status = 'found'
-                    return route
-                queue.append((x + 1, y))
+    def bfs(self, obj, world_map, target):
+        queue = deque([obj.place])
+        route = {obj.place: None}
+        final_route = []
 
-            if self.world_map.mapping[(x, y + 1)] is '_':
-                queue.append((x , y + 1))
+        directions = [
+            (1, 0),
+            (0, 1),
+            (-1, 0),
+            (0, -1)
+        ]
+        while queue:
+            x, y = queue.popleft()
 
-            if self.world_map.mapping[(x - 1, y)] is '_':
-                queue.append((x - 1, y))
+            for dx, dy in directions:
+                nx, ny = x + dx, y + dy
 
-            if self.world_map.mapping[(x, y - 1)] is '_':
-                queue.append((x , y - 1))
-                
+                if not (0 <= nx < world_map.width and 0 <= ny < world_map.heigth):
+                    continue
+
+                if (nx, ny) in route:
+                    continue
+
+                if isinstance(world_map.mapping.get((nx, ny)), target):
+                    route[(nx, ny)] = x, y
+                    item = (nx, ny)
+
+                    while item is not None:
+                        final_route.append(item)
+                        item = route[item]
+
+                    final_route.reverse()
+                    return final_route
+
+                if not isinstance(obj, Predator):
+
+                    if (nx, ny) not in world_map.mapping:
+                        queue.append((nx, ny))
+                        route[(nx, ny)] = (x, y)
+
+                elif ((nx, ny) not in world_map.mapping or isinstance(world_map.mapping.get((nx, ny)), Grass)):
+                    queue.append((nx, ny))
+                    route[(nx, ny)] = (x, y)
+        return None
 
 
 if __name__ == "__main__":
@@ -181,17 +201,14 @@ if __name__ == "__main__":
     start = Simulation()
     start.creat_map()
     start.render()
-    
-    start.start_simulation
-    
-    """
-    Тут будет цикл работы симуляции работающий до съедения всех травоядных или принудительной остановки start.
-    """
+
+    start.start_simulation()
+
     #for _ in range(2):
     #    print(start.next_turn())
 
     #straus = Herbivore((1, 0), 1, 1)
 
     #print(straus.place)
-    
+
     #print(start.world_map.mapping)
